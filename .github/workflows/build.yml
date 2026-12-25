@@ -15,11 +15,10 @@ jobs:
         run: |
           app=mac/build/Lidproof.app/Contents/MacOS/Lidproof
           $app --selftest
-          # Allow the change with the rule Lidproof installs
+          # Install Lidproof's rule, then drop the machine's own password-free sudo so that only this rule is left
           sudo sh -c "$($app --selftest --rule)"
-          # GitHub's machines allow sudo for everything. Drop that, so that only Lidproof's rule is tested.
-          sudo ls -l /etc/sudoers.d/
-          sudo grep -rn NOPASSWD /etc/sudoers /etc/sudoers.d/
+          sudo sh -c "sed -i '' '/^%admin/d' /etc/sudoers; find /etc/sudoers.d -type f ! -name lidproof -delete"
+          if sudo -n true; then echo "sudo still allows everything"; exit 1; fi
           $app --selftest --live
           # Killed while on: sleep must come back without the app
           $app --selftest --live --crash || true
