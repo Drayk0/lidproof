@@ -36,6 +36,8 @@ Or do it all with one command in Terminal, without that warning:
 curl -fsSL https://raw.githubusercontent.com/Drayk0/lidproof/main/install.sh | bash
 ```
 
+The laptop icon appears in the menu bar. If you cannot see it, macOS has put it behind the **«** arrow: click the arrow, then drag the icon out while holding ⌘.
+
 The first time you turn it on, Lidproof asks for an administrator password. [Here is why.](#how-it-works)
 
 ## Install on Windows

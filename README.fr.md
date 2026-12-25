@@ -36,6 +36,8 @@ Ou fais tout avec une seule commande dans le Terminal, sans cet avertissement :
 curl -fsSL https://raw.githubusercontent.com/Drayk0/lidproof/main/install.sh | bash
 ```
 
+L'icône d'ordinateur apparaît dans la barre des menus. Si tu ne la vois pas, macOS l'a rangée derrière la flèche **«** : clique dessus, puis fais glisser l'icône hors de là en tenant ⌘.
+
 À la première activation, Lidproof demande un mot de passe administrateur. [Voici pourquoi.](#comment-ça-marche)
 
 ## Installer sur Windows
