@@ -17,7 +17,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Lidproof")]
 [assembly: AssemblyProduct("Lidproof")]
 [assembly: AssemblyCopyright("© 2026 Drayk0 · MIT")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 
 public static class Program {
   [STAThread]
@@ -314,10 +314,15 @@ public class Tray {
 
 class MenuRenderer : ToolStripProfessionalRenderer {
   public MenuRenderer(bool light) : base(new MenuColors(light)) { RoundedEdges = false; }
-  // The standard check mark is a tiny black one in a blue box, hard to see on a dark menu
-  protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e) {
-    var column = new Rectangle(0, 0, e.Item.ContentRectangle.Left + e.ImageRectangle.Right + 4, e.Item.Height);
-    TextRenderer.DrawText(e.Graphics, "✓", e.Item.Font, column, e.Item.ForeColor,
+  // The standard check mark is a tiny black one in a blue box, hard to see on a dark menu.
+  // Ours is drawn with the text, to be centered between the edge of the menu and the text.
+  protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e) { }
+  protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
+    base.OnRenderItemText(e);
+    var item = e.Item as ToolStripMenuItem;
+    if (item == null || !item.Checked) return;
+    int textStart = e.TextRectangle.Left + item.Font.Height / 3;   // the text is drawn a little inside its rectangle
+    TextRenderer.DrawText(e.Graphics, "✓", item.Font, new Rectangle(0, 0, textStart, item.Height), item.ForeColor,
       TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
   }
 }
