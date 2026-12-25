@@ -16,7 +16,7 @@ One small icon, on **macOS** and **Windows**. Free, no account, no network acces
 - Shows the time left in the Mac menu bar, or when you point at the Windows icon
 - Turns itself off below 20% battery, and warns you below 30%
 - On a Mac, also turns itself off if the machine gets too hot
-- Puts your sleep settings back when it stops, even after a crash
+- Puts your sleep settings back when it stops
 - Speaks English and French, following your system
 
 > [!WARNING]
@@ -54,7 +54,9 @@ No administrator rights needed.
 
 **Windows.** Lidproof asks Windows not to sleep for as long as it is on. On a laptop, it also sets the lid to "Do nothing", then restores your own choice.
 
-Windows does not share the temperature with ordinary apps, so there is no heat protection there. The lid part has not been tried on many laptops yet: if it does not work on yours, please [open an issue](https://github.com/Drayk0/lidproof/issues).
+If the app crashes, the computer can sleep again right away. If the power goes out, or if Windows has to restore the lid setting after a crash, that happens the next time Lidproof opens, which is why it opens with your session.
+
+Windows does not share the temperature with ordinary apps, so there is no heat protection there. The lid part has been tested on virtual machines, not yet on a real laptop: if it does not work on yours, please [open an issue](https://github.com/Drayk0/lidproof/issues).
 
 ## Uninstall
 
@@ -77,7 +79,7 @@ mac/build.sh        # needs Xcode 15.3 or later
 windows\build.cmd   :: needs nothing, it uses the compiler that ships with Windows
 ```
 
-The downloads are [built by GitHub](https://github.com/Drayk0/lidproof/actions) from the code you see here, and tested on real Mac and Windows machines.
+The downloads are [built by GitHub](https://github.com/Drayk0/lidproof/actions) from the code you see here, and tested there on every change.
 
 ## License
 

@@ -16,7 +16,7 @@ Une petite icône, sur **macOS** et **Windows**. Gratuit, sans compte, sans acc�
 - Affiche le temps restant dans la barre des menus du Mac, ou au survol de l'icône sur Windows
 - Se coupe tout seul sous 20 % de batterie, et prévient sous 30 %
 - Sur Mac, se coupe aussi si la machine chauffe trop
-- Remet tes réglages de veille quand il s'arrête, même après un plantage
+- Remet tes réglages de veille quand il s'arrête
 - En français et en anglais, selon la langue du système
 
 > [!WARNING]
@@ -54,7 +54,9 @@ Pas besoin d'être administrateur.
 
 **Windows.** Lidproof demande à Windows de ne pas se mettre en veille tant qu'il est activé. Sur un portable, il règle aussi le capot sur « Ne rien faire », puis remet ton choix.
 
-Windows ne donne pas la température aux applis ordinaires : il n'y a donc pas de protection contre la chauffe. La partie capot n'a pas encore été essayée sur beaucoup de portables : si elle ne marche pas sur le tien, [signale-le ici](https://github.com/Drayk0/lidproof/issues).
+Si l'appli plante, l'ordinateur peut de nouveau se mettre en veille tout de suite. Après une coupure de courant, ou pour remettre le réglage du capot sur Windows après un plantage, c'est fait à la prochaine ouverture de Lidproof : c'est pour ça qu'il se lance avec ta session.
+
+Windows ne donne pas la température aux applis ordinaires : il n'y a donc pas de protection contre la chauffe. La partie capot a été testée sur des machines virtuelles, pas encore sur un vrai portable : si elle ne marche pas sur le tien, [signale-le ici](https://github.com/Drayk0/lidproof/issues).
 
 ## Désinstaller
 
@@ -77,7 +79,7 @@ mac/build.sh        # demande Xcode 15.3 ou plus récent
 windows\build.cmd   :: ne demande rien, utilise le compilateur fourni avec Windows
 ```
 
-Les fichiers à télécharger sont [compilés par GitHub](https://github.com/Drayk0/lidproof/actions) à partir du code visible ici, et testés sur de vraies machines Mac et Windows.
+Les fichiers à télécharger sont [compilés par GitHub](https://github.com/Drayk0/lidproof/actions) à partir du code visible ici, et testés là-bas à chaque modification.
 
 ## Licence
 
