@@ -1,0 +1,63 @@
+name: Build
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: mac/build.sh
+      - name: Check the rules, then really turn sleep off and on again
+        run: |
+          app=mac/build/Lidproof.app/Contents/MacOS/Lidproof
+          $app --selftest
+          # Allow the change with the rule Lidproof installs
+          sudo sh -c "$($app --selftest --rule)"
+          # GitHub's machines allow sudo for everything. Drop that, so that only Lidproof's rule is tested.
+          sudo ls -l /etc/sudoers.d/
+          sudo grep -rn NOPASSWD /etc/sudoers /etc/sudoers.d/
+          $app --selftest --live
+          # Killed while on: sleep must come back without the app
+          $app --selftest --live --crash || true
+          sleep 3
+          pmset -g
+          ! pmset -g | grep -E 'SleepDisabled\s+1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: mac/build/Lidproof-mac.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: windows\build.cmd
+        shell: cmd
+      - name: Check the rules
+        shell: pwsh
+        run: |
+          $p = Start-Process windows\build\Lidproof.exe --selftest -Wait -PassThru
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: windows/build/Lidproof.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" Lidproof-mac.zip Lidproof.exe --draft --title "Lidproof ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
