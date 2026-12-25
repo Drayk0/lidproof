@@ -41,6 +41,34 @@ jobs:
         run: |
           $p = Start-Process windows\build\Lidproof.exe --selftest -Wait -PassThru
           exit $p.ExitCode
+      - name: Really turn it on and off, then start the app
+        shell: powershell
+        run: |
+          $exe = Resolve-Path windows\build\Lidproof.exe
+          [void][Reflection.Assembly]::LoadFile($exe)
+          $private = [Reflection.BindingFlags]'Instance,NonPublic'
+          New-Item -ItemType Directory -Force ([Tray]::Folder) | Out-Null
+          function Lid { ((powercfg /qh SCHEME_CURRENT SUB_BUTTONS LIDACTION) -match ':\s*0x' | Select-Object -Last 2) -join ' ' }
+          function Awake { [bool]((powercfg /requests | Out-String) -match 'powershell\.exe') }
+          powercfg /attributes SUB_BUTTONS LIDACTION -ATTRIB_HIDE
+          $before = Lid; "lid before: $before"
+          $tray = New-Object Tray
+          [void][Tray].GetMethod('TurnOn', $private).Invoke($tray, @(1))
+          "on: awake $(Awake), lid: $(Lid)"
+          if (-not (Awake)) { throw 'sleep is not blocked' }
+          if ($before -and (Lid) -match '0x0*[1-9]') { throw 'the lid setting did not change' }
+          [void][Tray].GetMethod('TurnOff', $private).Invoke($tray, $null)
+          "off: awake $(Awake), lid: $(Lid)"
+          if (Awake) { throw 'sleep is still blocked' }
+          if ((Lid) -ne $before) { throw 'the lid setting was not restored' }
+          Remove-Item ([Tray]::Folder) -Recurse
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 4
+          if ($p.HasExited) { throw 'the app stopped' }
+          $run = (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).Lidproof
+          "starts with Windows: $run"
+          if ($run -ne "`"$exe`"") { throw 'not started with Windows' }
+          Stop-Process -Id $p.Id
       - uses: actions/upload-artifact@v4
         with:
           name: windows

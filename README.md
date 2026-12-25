@@ -1,25 +1,84 @@
-# Mode capot fermé pour Windows
+<img src="docs/icon.png" width="96" alt="">
 
-Une icône dans la zone de notification pour empêcher le PC de se mettre en veille, même capot fermé, pendant 1 h, 4 h, 12 h ou jusqu'à ce que tu coupes.
+# Lidproof
 
-- Le PC ne se met plus en veille tout seul. L'écran peut quand même s'éteindre.
-- Sur un portable, fermer le capot ne met plus en veille. L'ancien réglage revient quand tu coupes.
-- Coupure automatique à la fin de la durée, sous 20 % de batterie ou si le PC redémarre. Une notification arrive quand tu débranches et sous 30 %.
-- Pas besoin d'être administrateur. Rien n'est envoyé nulle part.
+Keep your laptop running with the lid closed. For downloads, long jobs, music or a coding agent that needs a few more hours.
 
-## Installer
+One small icon, on **macOS** and **Windows**. Free, no account, no network access.
 
-1. En haut de cette page : **Code → Download ZIP**, puis extraire le dossier.
-2. Double-cliquer sur **`installer.cmd`**. Si Windows affiche un avertissement : **Informations complémentaires → Exécuter quand même** (ou **Exécuter**).
+[**Download for Mac**](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof-mac.zip) · [**Download for Windows**](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof.exe) · [Français](README.fr.md)
 
-L'icône apparaît en bas à droite, derrière la flèche **^** si Windows la cache. Elle se relance à chaque ouverture de session.
+![The Lidproof menu on macOS and on Windows](docs/screenshot.png)
 
-## Désinstaller
+## What it does
 
-Double-cliquer sur **`desinstaller.cmd`**. Le réglage du capot revient comme avant.
+- Keeps the computer awake for 1, 4 or 12 hours, or until you turn it off
+- Shows the time left in the Mac menu bar, or when you point at the Windows icon
+- Turns itself off below 20% battery, and warns you below 30%
+- On a Mac, also turns itself off if the machine gets too hot
+- Puts your sleep settings back when it stops, even after a crash
+- Speaks English and French, following your system
 
-## Attention
+> [!WARNING]
+> A closed laptop that keeps running gets warmer. Leave it in the open, never in a bag.
 
-Un portable qui tourne capot fermé chauffe plus : le laisser à l'air libre, pas dans un sac. Windows ne donne pas la température sans droits administrateur, donc le menu ne coupe pas en cas de chauffe.
+## Install on a Mac
 
-Testé sur Windows 11 (PC fixe). Le réglage du capot n'a pas encore été essayé sur un vrai portable.
+macOS 14 or later, Apple Silicon or Intel.
+
+1. [Download Lidproof-mac.zip](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof-mac.zip), unzip it and move **Lidproof** to your Applications folder.
+2. Open it. macOS blocks it the first time, because the app is not notarized by Apple. Click **Done**.
+3. Go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
+
+Or do it all with one command in Terminal, without that warning:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Drayk0/lidproof/main/install.sh | bash
+```
+
+The first time you turn it on, Lidproof asks for an administrator password. [Here is why.](#how-it-works)
+
+## Install on Windows
+
+Windows 10 or 11.
+
+1. [Download Lidproof.exe](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof.exe) and put it in a folder where it can stay.
+2. Open it. If Windows shows a blue warning, click **More info**, then **Run anyway**: the app is not signed.
+3. The icon is at the bottom right, behind the **^** arrow if Windows hides it.
+
+No administrator rights needed.
+
+## How it works
+
+**macOS.** Only one system setting keeps a Mac awake with the lid closed: `pmset disablesleep`, which needs administrator rights. With your password, Lidproof adds a rule in `/etc/sudoers.d/lidproof` that allows two exact commands and nothing else: turning that setting on, and turning it off.
+
+**Windows.** Lidproof asks Windows not to sleep for as long as it is on. On a laptop, it also sets the lid to "Do nothing", then restores your own choice.
+
+Windows does not share the temperature with ordinary apps, so there is no heat protection there. The lid part has not been tried on many laptops yet: if it does not work on yours, please [open an issue](https://github.com/Drayk0/lidproof/issues).
+
+## Uninstall
+
+**macOS.** Quit Lidproof, move it to the Trash, then remove the rule and the settings:
+
+```sh
+sudo rm /etc/sudoers.d/lidproof
+defaults delete io.github.drayk0.lidproof
+```
+
+**Windows.** Untick **Start with Windows** in the menu, quit Lidproof and delete `Lidproof.exe`, along with the `%LOCALAPPDATA%\Lidproof` folder.
+
+## Build it yourself
+
+```sh
+mac/build.sh        # needs Xcode 15.3 or later
+```
+
+```bat
+windows\build.cmd   :: needs nothing, it uses the compiler that ships with Windows
+```
+
+The downloads are [built by GitHub](https://github.com/Drayk0/lidproof/actions) from the code you see here, and tested on real Mac and Windows machines.
+
+## License
+
+[MIT](LICENSE)

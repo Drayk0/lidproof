@@ -144,10 +144,9 @@ public class Tray {
 
   public Tray() {
     Menu.Font = new Font("Segoe UI", 10);
-    if (!Light("AppsUseLightTheme")) {
-      Menu.Renderer = new ToolStripProfessionalRenderer(new DarkColors());
-      Menu.ForeColor = Color.FromArgb(240, 240, 240);
-    }
+    bool light = Light("AppsUseLightTheme");
+    Menu.Renderer = new MenuRenderer(light);
+    Menu.ForeColor = light ? Color.FromArgb(26, 26, 26) : Color.FromArgb(240, 240, 240);
     Menu.Opening += delegate { Build(); };
     Menu.Opened += delegate { int round = 2; Native.DwmSetWindowAttribute(Menu.Handle, 33, ref round, 4); };   // Windows 11 corners
     Build();   // a menu that is empty when first shown gets the wrong size
@@ -313,8 +312,23 @@ public class Tray {
   }
 }
 
-class DarkColors : ProfessionalColorTable {
-  static readonly Color Back = Color.FromArgb(44, 44, 44), Hover = Color.FromArgb(64, 64, 64), Line = Color.FromArgb(72, 72, 72);
+class MenuRenderer : ToolStripProfessionalRenderer {
+  public MenuRenderer(bool light) : base(new MenuColors(light)) { RoundedEdges = false; }
+  // The standard check mark is a tiny black one in a blue box, hard to see on a dark menu
+  protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e) {
+    var column = new Rectangle(0, 0, e.Item.ContentRectangle.Left + e.ImageRectangle.Right + 4, e.Item.Height);
+    TextRenderer.DrawText(e.Graphics, "✓", e.Item.Font, column, e.Item.ForeColor,
+      TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+  }
+}
+
+class MenuColors : ProfessionalColorTable {
+  readonly Color Back, Hover, Line;
+  public MenuColors(bool light) {
+    Back = light ? Color.FromArgb(249, 249, 249) : Color.FromArgb(44, 44, 44);
+    Hover = light ? Color.FromArgb(234, 234, 234) : Color.FromArgb(64, 64, 64);
+    Line = light ? Color.FromArgb(222, 222, 222) : Color.FromArgb(72, 72, 72);
+  }
   public override Color ToolStripDropDownBackground { get { return Back; } }
   public override Color ImageMarginGradientBegin { get { return Back; } }
   public override Color ImageMarginGradientMiddle { get { return Back; } }
@@ -324,8 +338,6 @@ class DarkColors : ProfessionalColorTable {
   public override Color MenuItemSelected { get { return Hover; } }
   public override Color SeparatorDark { get { return Line; } }
   public override Color SeparatorLight { get { return Back; } }
-  public override Color CheckBackground { get { return Hover; } }
-  public override Color CheckSelectedBackground { get { return Line; } }
 }
 
 // Lidproof.exe --selftest: exit code 0 if the rules hold, 1 otherwise (used by the GitHub build)
