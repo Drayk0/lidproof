@@ -2,6 +2,8 @@
 
 # Lidproof
 
+**Ferme le capot. Ça continue.**
+
 Garde ton ordinateur portable allumé, capot fermé. Pour un téléchargement, une tâche longue, de la musique ou un agent de code qui a encore besoin de quelques heures.
 
 Une petite icône, sur **macOS** et **Windows**. Gratuit, sans compte, sans collecte de données.

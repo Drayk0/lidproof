@@ -2,6 +2,8 @@
 
 # Lidproof
 
+**Close the lid. Keep working.**
+
 Keep your laptop running with the lid closed. For downloads, long jobs, music or a coding agent that needs a few more hours.
 
 One small icon, on **macOS** and **Windows**. Free, no account, nothing collected.
