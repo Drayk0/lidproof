@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: mac/build.sh
+      - run: mac/dmg.sh
       - name: Check the rules, then really turn sleep off and on again
         run: |
           app=mac/build/Lidproof.app/Contents/MacOS/Lidproof
@@ -28,7 +29,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mac
-          path: mac/build/Lidproof-mac.zip
+          path: |
+            mac/build/Lidproof-mac.zip
+            mac/build/Lidproof.dmg
 
   windows:
     runs-on: windows-latest
@@ -41,7 +44,7 @@ jobs:
         run: |
           $p = Start-Process windows\build\Lidproof.exe --selftest -Wait -PassThru
           exit $p.ExitCode
-      - name: Really turn it on and off, then start the app
+      - name: Really turn it on and off, then install and uninstall the app
         shell: powershell
         run: |
           $exe = Resolve-Path windows\build\Lidproof.exe
@@ -62,13 +65,22 @@ jobs:
           if (Awake) { throw 'sleep is still blocked' }
           if ((Lid) -ne $before) { throw 'the lid setting was not restored' }
           Remove-Item ([Tray]::Folder) -Recurse
-          $p = Start-Process $exe -PassThru
-          Start-Sleep 4
-          if ($p.HasExited) { throw 'the app stopped' }
-          $run = (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).Lidproof
-          "starts with Windows: $run"
-          if ($run -ne "`"$exe`"") { throw 'not started with Windows' }
-          Stop-Process -Id $p.Id
+          $installed = "$env:LOCALAPPDATA\Programs\Lidproof\Lidproof.exe"
+          $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Lidproof'
+          $shortcut = "$([Environment]::GetFolderPath('Programs'))\Lidproof.lnk"
+          function Run { (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).Lidproof }
+          Start-Process $exe '--install', '--quiet'
+          Start-Sleep 5
+          if (@(Get-Process Lidproof).Path -ne $installed) { throw 'the installed app is not running' }
+          if ((Run) -ne "`"$installed`"") { throw 'not started with Windows' }
+          if (-not (Test-Path $shortcut) -or -not (Test-Path $uninstall)) { throw 'not in the Start menu or in the installed apps' }
+          Start-Process $installed '--uninstall', '--quiet'
+          Start-Sleep 8
+          if (Get-Process Lidproof -ErrorAction Ignore) { throw 'still running after uninstalling' }
+          if (Run) { throw 'still started with Windows' }
+          foreach ($left in (Split-Path $installed), $uninstall, $shortcut, 'HKCU:\Software\Lidproof', [Tray]::Folder) {
+            if (Test-Path $left) { throw "left behind: $left" }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -84,7 +96,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" Lidproof-mac.zip Lidproof.exe --draft --title "Lidproof ${GITHUB_REF_NAME#v}" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" Lidproof.dmg Lidproof-mac.zip Lidproof.exe --draft --title "Lidproof ${GITHUB_REF_NAME#v}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

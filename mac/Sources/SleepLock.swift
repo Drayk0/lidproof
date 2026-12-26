@@ -46,10 +46,12 @@ final class SleepLock {
         return true
     }
 
+    private static let file = "/etc/sudoers.d/lidproof"
+    static var hasRule: Bool { FileManager.default.fileExists(atPath: file) }
+
     /// Lets this user run exactly two commands as root without a password: disablesleep 1 and disablesleep 0.
     /// The file is checked under a name sudo ignores (it contains a dot) before it takes effect.
     static func ruleScript(uid: uid_t) -> String {
-        let file = "/etc/sudoers.d/lidproof"
         let rule = "#\(uid) ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0"
         return "umask 337; /bin/mkdir -p -m 755 /etc/sudoers.d; /bin/rm -f \(file).tmp; "
             + "echo '\(rule)' > \(file).tmp && /usr/sbin/visudo -cqf \(file).tmp && /bin/mv -f \(file).tmp \(file)"
@@ -57,9 +59,17 @@ final class SleepLock {
 
     private static func installRule() -> Bool {
         let prompt = String(localized: "Lidproof needs your password once, to be allowed to change the sleep setting.")
-        let source = "do shell script \"\(ruleScript(uid: getuid()))\" with prompt \"\(prompt)\" with administrator privileges"
+        return asAdmin(ruleScript(uid: getuid()), prompt)
+    }
+
+    /// True once the rule is gone, or if there was none.
+    static func removeRule() -> Bool {
+        !hasRule || asAdmin("/bin/rm -f \(file)", String(localized: "Lidproof needs your password to remove its permission."))
+    }
+
+    private static func asAdmin(_ script: String, _ prompt: String) -> Bool {
         var error: NSDictionary?
-        NSAppleScript(source: source)?.executeAndReturnError(&error)
+        NSAppleScript(source: "do shell script \"\(script)\" with prompt \"\(prompt)\" with administrator privileges")?.executeAndReturnError(&error)
         return error == nil
     }
 

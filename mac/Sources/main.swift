@@ -5,6 +5,7 @@ import UserNotifications
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let lock = SleepLock()
+    private let updates = Updates()
     private var active = false
     private var end: Date? // nil = until turned off
     private var toldUnplugged = false, toldLow = false
@@ -30,6 +31,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             UserDefaults.standard.set(true, forKey: "setupDone")
             try? SMAppService.mainApp.register()
         }
+        updates.isIdle = { [weak self] in self?.active == false }
+        updates.start()
     }
 
     func applicationWillTerminate(_ n: Notification) { _ = lock.release() }
@@ -112,8 +115,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(String(localized: "Stay awake until I turn it off"), #selector(start), to: menu)
         if active { add(String(localized: "Turn off"), #selector(stop), to: menu) }
         menu.addItem(.separator())
-        add(String(localized: "Open at Login"), #selector(toggleLogin), to: menu).state =
+        if let v = updates.available {
+            add(String(localized: "Update to \(v)…"), #selector(Updates.offer), to: menu).target = updates
+        }
+        let settings = NSMenu()
+        settings.autoenablesItems = false
+        add(String(localized: "Settings"), #selector(NSMenu.submenuAction), to: menu).submenu = settings
+        add(String(localized: "Open at Login"), #selector(toggleLogin), to: settings).state =
             SMAppService.mainApp.status == .enabled ? .on : .off
+        settings.addItem(.separator())
+        settings.addItem(.sectionHeader(title: String(localized: "New Versions")))
+        let modes = [UpdateMode.auto: String(localized: "Install Automatically"), .notify: String(localized: "Notify Me"), .never: String(localized: "Never Check")]
+        for (i, mode) in UpdateMode.allCases.enumerated() {
+            let choice = add(modes[mode]!, #selector(setUpdates), to: settings)
+            choice.tag = i
+            choice.state = updates.mode == mode ? .on : .off
+        }
+        add(String(localized: "Check Now…"), #selector(Updates.checkNow), to: settings).target = updates
+        settings.addItem(.separator())
+        add(String(localized: "Uninstall Lidproof…"), #selector(uninstall), to: settings)
+        add(String(localized: "About Lidproof"), #selector(about), to: menu)
         add(String(localized: "Quit Lidproof"), #selector(NSApplication.terminate(_:)), to: menu).target = NSApp
     }
 
@@ -131,6 +152,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }
             else { try SMAppService.mainApp.register() }
         } catch { alert(String(localized: "Open at Login could not be changed"), error.localizedDescription) }
+    }
+
+    @objc private func setUpdates(_ sender: NSMenuItem) { updates.mode = UpdateMode.allCases[sender.tag] }
+
+    @objc private func about() {
+        let text = String(localized: "Free and open source, under the MIT license.") + "\n"
+        let credits = NSMutableAttributedString(string: text + "github.com/Drayk0/lidproof")
+        credits.addAttribute(.link, value: "https://github.com/Drayk0/lidproof", range: NSRange(location: text.utf16.count, length: 26))
+        let center = NSMutableParagraphStyle()
+        center.alignment = .center
+        credits.addAttributes([.paragraphStyle: center, .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor],
+                              range: NSRange(location: 0, length: credits.length))
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+    }
+
+    /// Removes everything Lidproof added: the sudo rule, the login item, the settings, then the app itself.
+    @objc private func uninstall() {
+        let a = NSAlert()
+        a.messageText = String(localized: "Uninstall Lidproof?")
+        a.informativeText = SleepLock.hasRule
+            ? String(localized: "Your Mac sleeps as usual again. macOS asks for your password to remove the permission you gave Lidproof.")
+            : String(localized: "Your Mac sleeps as usual again, and nothing is left behind.")
+        a.addButton(withTitle: String(localized: "Uninstall")).hasDestructiveAction = true
+        a.addButton(withTitle: String(localized: "Cancel"))
+        NSApp.activate(ignoringOtherApps: true)
+        guard a.runModal() == .alertFirstButtonReturn else { return }
+        stop()
+        guard !active, SleepLock.removeRule() else { return } // password refused: nothing is removed
+        try? SMAppService.mainApp.unregister()
+        NSWorkspace.shared.recycle([Bundle.main.bundleURL]) { _, error in
+            DispatchQueue.main.async {
+                if error != nil {
+                    self.alert(String(localized: "One step left"), String(localized: "Everything else is removed. Drag Lidproof to the Trash yourself."))
+                    NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                }
+                UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier!)
+                NSApp.terminate(nil)
+            }
+        }
     }
 
     // MARK: Messages

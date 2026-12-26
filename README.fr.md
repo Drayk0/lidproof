@@ -4,9 +4,9 @@
 
 Garde ton ordinateur portable allumé, capot fermé. Pour un téléchargement, une tâche longue, de la musique ou un agent de code qui a encore besoin de quelques heures.
 
-Une petite icône, sur **macOS** et **Windows**. Gratuit, sans compte, sans accès au réseau.
+Une petite icône, sur **macOS** et **Windows**. Gratuit, sans compte, sans collecte de données.
 
-[**Télécharger pour Mac**](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof-mac.zip) · [**Télécharger pour Windows**](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof.exe) · [English](README.md)
+[**Télécharger pour Mac**](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof.dmg) · [**Télécharger pour Windows**](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof.exe) · [English](README.md)
 
 ![Le menu de Lidproof sur macOS et sur Windows](docs/screenshot.fr.png)
 
@@ -26,7 +26,7 @@ Une petite icône, sur **macOS** et **Windows**. Gratuit, sans compte, sans acc�
 
 macOS 14 ou plus récent, Apple Silicon ou Intel.
 
-1. [Télécharge Lidproof-mac.zip](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof-mac.zip), décompresse-le et glisse **Lidproof** dans ton dossier Applications.
+1. [Télécharge Lidproof.dmg](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof.dmg), ouvre-le et glisse **Lidproof** sur le dossier Applications.
 2. Ouvre-le. macOS le bloque la première fois, car l'appli n'est pas notariée par Apple. Clique sur **Terminé**.
 3. Va dans **Réglages Système › Confidentialité et sécurité**, descends et clique sur **Ouvrir quand même**.
 
@@ -44,11 +44,20 @@ L'icône d'ordinateur apparaît dans la barre des menus. Si tu ne la vois pas, m
 
 Windows 10 ou 11.
 
-1. [Télécharge Lidproof.exe](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof.exe) et mets-le dans un dossier où il peut rester.
-2. Ouvre-le. Si Windows affiche un avertissement bleu, clique sur **Informations complémentaires**, puis **Exécuter quand même** : l'appli n'est pas signée.
-3. L'icône est en bas à droite, derrière la flèche **^** si Windows la cache.
+1. [Télécharge Lidproof.exe](https://github.com/Drayk0/lidproof/releases/latest/download/Lidproof.exe) et ouvre-le. Si Windows affiche un avertissement bleu, clique sur **Informations complémentaires**, puis **Exécuter quand même** : l'appli n'est pas signée.
+2. Clique sur **Installer**. L'icône est en bas à droite, derrière la flèche **^** si Windows la cache.
 
-Pas besoin d'être administrateur.
+Pas besoin d'être administrateur. Lidproof est ensuite dans le menu Démarrer et dans les applications installées de Windows.
+
+## Mises à jour
+
+Une fois par jour, Lidproof demande à GitHub s'il y a une nouvelle version. Tu choisis la suite dans **Réglages**, dans son menu :
+
+- **Me prévenir** (par défaut) : une notification qui ouvre la page de la version. Rien ne s'installe sans toi.
+- **Installer automatiquement** : la mise à jour s'installe quand Lidproof est désactivé.
+- **Ne jamais vérifier** : Lidproof n'utilise jamais le réseau.
+
+Une mise à jour ne s'installe que si elle porte la signature du développeur.
 
 ## Comment ça marche
 
@@ -62,14 +71,14 @@ Windows ne donne pas la température aux applis ordinaires : il n'y a donc pas d
 
 ## Désinstaller
 
-**macOS.** Quitte Lidproof, mets-le à la corbeille, puis supprime la règle et les réglages :
+Dans le menu de Lidproof, choisis **Réglages › Désinstaller Lidproof…** Il remet tes réglages de veille et enlève tout ce qu'il a ajouté. Sur Windows, tu peux aussi passer par les applications installées.
+
+Sur Mac, si Lidproof est déjà à la corbeille, ceci enlève ce qui reste :
 
 ```sh
 sudo rm /etc/sudoers.d/lidproof
 defaults delete io.github.drayk0.lidproof
 ```
-
-**Windows.** Décoche **Lancer au démarrage** dans le menu, quitte Lidproof et supprime `Lidproof.exe`, ainsi que le dossier `%LOCALAPPDATA%\Lidproof`.
 
 ## Le compiler soi-même
 
