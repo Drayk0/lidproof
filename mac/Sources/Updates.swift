@@ -152,7 +152,8 @@ final class Updates: NSObject, UNUserNotificationCenterDelegate {
         _ = try fm.replaceItemAt(here, withItemAt: app)
 
         d.set(v, forKey: "updateInstalled")
-        let wait = "while /bin/kill -0 \(getpid()) 2>/dev/null; do /bin/sleep 0.2; done; exec /usr/bin/open \"$0\""
+        // Right after quitting, macOS may still think the app is open (error -600): try again.
+        let wait = "while /bin/kill -0 \(getpid()) 2>/dev/null; do /bin/sleep 0.2; done; for i in 1 2 3 4 5 6 7 8 9 10; do /usr/bin/open \"$0\" && exit; /bin/sleep 0.5; done"
         _ = try Process.run(URL(fileURLWithPath: "/bin/sh"), arguments: ["-c", wait, here.path])
         NSApp.terminate(nil)
     }

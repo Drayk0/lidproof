@@ -20,7 +20,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Lidproof")]
 [assembly: AssemblyProduct("Lidproof")]
 [assembly: AssemblyCopyright("© 2026 Drayk0 · MIT")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 
 public static class Program {
   [STAThread]
