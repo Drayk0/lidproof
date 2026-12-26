@@ -12,9 +12,13 @@ cp "$(swift build -c release $ARCHS --show-bin-path)/Lidproof" "$APP/Contents/Ma
 cp Info.plist "$APP/Contents/"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
 
+icon() {   # size, name: up to 32 pixels, a simpler drawing that stays readable
+  local from=icon.png; [[ $1 -gt 32 ]] || from=icon-small.png
+  sips -z $1 $1 ../docs/$from --out build/Lidproof.iconset/icon_$2.png >/dev/null
+}
 for s in 16 32 128 256 512; do
-  sips -z $s $s ../docs/icon.png --out build/Lidproof.iconset/icon_${s}x${s}.png >/dev/null
-  sips -z $((s*2)) $((s*2)) ../docs/icon.png --out build/Lidproof.iconset/icon_${s}x${s}@2x.png >/dev/null
+  icon $s ${s}x${s}
+  icon $((s*2)) ${s}x${s}@2x
 done
 iconutil -c icns build/Lidproof.iconset -o "$APP/Contents/Resources/Lidproof.icns"
 

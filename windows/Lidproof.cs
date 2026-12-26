@@ -234,7 +234,7 @@ class SetupWindow : Form {
     using (var g = CreateGraphics()) scale = g.DpiX / 96f;
     bool light = Tray.Light("AppsUseLightTheme");
     Text = "Lidproof";
-    Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+    Icon = new Icon(Assembly.GetExecutingAssembly().GetManifestResourceStream("Lidproof.ico"));
     AutoScaleMode = AutoScaleMode.None;
     FormBorderStyle = FormBorderStyle.FixedDialog;
     MaximizeBox = MinimizeBox = false;
